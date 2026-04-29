@@ -1,0 +1,75 @@
+:root {
+  /* Colors — Apple-inspired with pharmaceutical blue */
+  --color-bg:           #000000;     /* Pure black background */
+  --color-surface-1:    #0a0a0a;    /* Elevated surface */
+  --color-surface-2:    #141414;    /* Card background */
+  --color-surface-3:    #1c1c1e;    /* Input/interactive */
+  --color-border:       rgba(255,255,255,0.08);
+  --color-border-strong:rgba(255,255,255,0.15);
+
+  /* Brand accent — pharmaceutical blue + compliance green */
+  --color-accent:       #0a84ff;    /* iOS blue */
+  --color-accent-soft:  rgba(10,132,255,0.12);
+  --color-success:      #30d158;    /* iOS green */
+  --color-success-soft: rgba(48,209,88,0.12);
+  --color-warning:      #ff9f0a;    /* iOS orange */
+  --color-warning-soft: rgba(255,159,10,0.12);
+  --color-danger:       #ff453a;    /* iOS red */
+  --color-danger-soft:  rgba(255,69,58,0.12);
+
+  /* Text — Apple weight system */
+  --color-text-primary:   rgba(255,255,255,0.92);
+  --color-text-secondary: rgba(255,255,255,0.60);
+  --color-text-tertiary:  rgba(255,255,255,0.35);
+  --color-text-disabled:  rgba(255,255,255,0.20);
+
+  /* Typography — SF Pro-like stack */
+  --font-display: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --font-text:    -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --font-mono:    'SF Mono', 'Fira Code', monospace;
+  --font-rounded: 'SF Pro Rounded', -apple-system, sans-serif;
+
+  /* Spacing — 4px base grid */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-5: 20px;  --space-6: 24px;
+  --space-8: 32px;  --space-10: 40px; --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius */
+  --radius-sm: 8px;   --radius-md: 12px;
+  --radius-lg: 16px;  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Elevation — backdrop blur layers */
+  --blur-sm: blur(8px);
+  --blur-md: blur(20px);
+  --blur-lg: blur(40px);
+
+  /* Motion — Apple timing functions */
+  --ease-spring:  cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter:   cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit:    cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}
+
+.glass-card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+}
+
+.interactive-element {
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+.interactive-element:hover {
+  transform: scale(1.01);
+  background: rgba(255,255,255,0.06);
+}
+.interactive-element:active {
+  transform: scale(0.99);
+}

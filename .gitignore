@@ -1,0 +1,38 @@
+# Node.js
+node_modules/
+dist/
+build/
+.npm
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.env
+.pytest_cache/
+
+# Databases & Infrastructure
+.data/
+postgres_data/
+mongo_data/
+redis_data/
+chroma_data/
+minio_data/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project Specific
+.env
+.DS_Store
+*.local
+temp/
+downloads/
+raw-docs/

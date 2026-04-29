@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum UserRole {
+  MEDICAL_WRITER
+  REVIEWER
+  APPROVER
+  ORG_ADMIN
+}
+
+enum SubmissionStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SUBMITTED
+  ARCHIVED
+}
+
+enum ModuleStatus {
+  EMPTY
+  DRAFT
+  AI_PENDING
+  IN_REVIEW
+  APPROVED
+}
+
+enum DraftStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Organisation {
+  id          String       @id @default(uuid())
+  name        String
+  plan        PlanTier     @default(FREE)
+  createdAt   DateTime     @default(now())
+  
+  users       User[]
+  submissions Submission[]
+}
+
+model User {
+  id          String       @id @default(uuid())
+  email       String       @unique
+  passwordHash String?
+  name        String
+  role        UserRole     @default(MEDICAL_WRITER)
+  orgId       String
+  auth0Id     String?      @unique // Optional if using custom JWT
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  lastLogin   DateTime?
+
+  org         Organisation @relation(fields: [orgId], references: [id])
+  submissions Submission[]
+}
+
+model Submission {
+  id              String           @id @default(uuid())
+  orgId           String
+  drugName        String
+  indication      String
+  drugClass       String
+  targetMarket    String
+  submissionType  String
+  status          SubmissionStatus @default(DRAFT)
+  complianceScore Decimal?
+  deadline        DateTime?
+  createdBy       String
+  createdAt       DateTime         @default(now())
+
+  org             Organisation     @relation(fields: [orgId], references: [id])
+  creator         User             @relation(fields: [createdBy], references: [id])
+  modules         Module[]
+  reports         ComplianceReport[]
+  predictions     HAQPrediction[]
+}
+
+model Module {
+  id              String       @id @default(uuid())
+  submissionId    String
+  moduleNumber    String       // M1, M2, M3, M4, M5
+  sectionCode     String
+  title           String
+  content         String?
+  status          ModuleStatus @default(EMPTY)
+  complianceScore Decimal?
+  version         Int          @default(1)
+  approvedBy      String?
+  approvedAt      DateTime?
+  createdAt       DateTime     @default(now())
+
+  submission      Submission   @relation(fields: [submissionId], references: [id])
+  versions        ModuleVersion[]
+  aiDrafts        AIDraft[]
+  issues          ComplianceIssue[]
+
+  @@unique([submissionId, sectionCode])
+}
+
+model ModuleVersion {
+  id            String   @id @default(uuid())
+  moduleId      String
+  versionNumber Int
+  content       String
+  savedBy       String
+  createdAt     DateTime @default(now())
+
+  module        Module   @relation(fields: [moduleId], references: [id])
+}
+
+model AIDraft {
+  id               String      @id @default(uuid())
+  moduleId         String
+  content          String
+  citationSources  Json?
+  confidenceScores Json?
+  unverifiedClaims Json?
+  status           DraftStatus @default(PENDING)
+  modelUsed        String?
+  ollamaModel      String?
+  promptHash       String?
+  promptTokens     Int?
+  completionTokens Int?
+  latencyMs        Int?
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  rejectionReason  String?
+  createdAt        DateTime    @default(now())
+
+  module           Module      @relation(fields: [moduleId], references: [id])
+}
+
+model ComplianceReport {
+  id            String   @id @default(uuid())
+  submissionId  String
+  overallScore  Decimal
+  modulesScores Json
+  generatedAt   DateTime @default(now())
+  modelUsed     String
+
+  submission    Submission @relation(fields: [submissionId], references: [id])
+  issues        ComplianceIssue[]
+}
+
+model ComplianceIssue {
+  id                 String   @id @default(uuid())
+  reportId           String
+  moduleId           String?
+  sectionCode        String
+  severity           String   // BLOCKER, MAJOR, MINOR
+  issueType          String
+  description        String
+  suggestedFix       String
+  guidelineReference Json?
+
+  report             ComplianceReport @relation(fields: [reportId], references: [id])
+  module             Module?          @relation(fields: [moduleId], references: [id])
+}
+
+model HAQPrediction {
+  id            String   @id @default(uuid())
+  submissionId  String
+  predictions   Json
+  modelUsed     String
+  generatedAt   DateTime @default(now())
+
+  submission    Submission @relation(fields: [submissionId], references: [id])
+}
+
+model AuditLog {
+  id           BigInt   @id @default(autoincrement())
+  userId       String
+  submissionId String?
+  action       String
+  resourceType String
+  resourceId   String
+  oldValue     Json?
+  newValue     Json?
+  ipAddress    String?
+  userAgent    String?
+  ollamaModel  String?
+  promptHash   String?
+  sessionId    String?
+  createdAt    DateTime @default(now())
+
+  @@index([submissionId, createdAt])
+  @@index([userId, createdAt])
+}
